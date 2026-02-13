@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: secure-auth-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secure-auth-backend
+    environment:
+      MONGODB_URI: mongodb://admin:password@mongodb:27017/secure-auth-db?authSource=admin
+      JWT_SECRET: your_jwt_secret_key_here_change_in_production
+      PORT: 5000
+      NODE_ENV: production
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongodb
+    volumes:
+      - ./server:/app/server
+
+volumes:
+  mongo_data:
